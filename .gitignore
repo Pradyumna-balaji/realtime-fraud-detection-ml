@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+data/sample_transactions.csv
+models/
+mlruns/
+mlflow.db

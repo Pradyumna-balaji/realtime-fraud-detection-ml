@@ -27,10 +27,11 @@ model_bundle = None
 def load_model():
     global model_bundle
     if not os.path.exists(MODEL_PATH):
-        raise RuntimeError(
+        print(
             f"Model not found at {MODEL_PATH}. "
             "Run `python training/train_model.py` first."
         )
+        return
     model_bundle = joblib.load(MODEL_PATH)
     print(f"Model loaded from {MODEL_PATH}")
     print(f"Features: {model_bundle['features']}")

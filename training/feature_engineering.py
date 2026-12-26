@@ -41,14 +41,16 @@ def engineer_features(df: pd.DataFrame) -> pd.DataFrame:
     if "distance_from_home" in df.columns:
         df["high_distance"] = (df["distance_from_home"] > 100).astype(int)
 
-    # Velocity (simplified - in production use window functions)
-    if "customer_id" in df.columns:
-        df = df.sort_values(["customer_id", "timestamp"])
-        df["txn_count_1h"] = (
-            df.groupby("customer_id")["transaction_id"]
-            .transform(lambda x: x.rolling("1h", on=df.loc[x.index, "timestamp"]).count())
-            .fillna(1)
-        )
+    # Velocity feature (counts transactions in the preceding hour).
+    if "customer_id" in df.columns and "timestamp" in df.columns:
+        df["txn_count_1h"] = 1.0
+        window = pd.Timedelta(hours=1)
+        for _, group in df.groupby("customer_id", sort=False):
+            times = group["timestamp"].sort_values()
+            counts = []
+            for timestamp in times:
+                counts.append(((times >= timestamp - window) & (times <= timestamp)).sum())
+            df.loc[times.index, "txn_count_1h"] = counts
 
     # Historical fraud (mock)
     if "previous_fraud_count" not in df.columns:

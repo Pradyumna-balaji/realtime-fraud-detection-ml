@@ -26,7 +26,7 @@ DATA_PATH = "data/sample_transactions.csv"
 MODEL_DIR = "models"
 os.makedirs(MODEL_DIR, exist_ok=True)
 
-mlflow.set_tracking_uri("file:./mlruns")
+mlflow.set_tracking_uri("sqlite:///mlflow.db")
 mlflow.set_experiment("fraud_detection")
 
 def load_data(path: str) -> pd.DataFrame:
